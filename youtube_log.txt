@@ -36,3 +36,5 @@
 2026-11-29T12:16:39Z DRY dryrun-test auth ok, youtube=carwidget
 2026-11-29T12:33:16Z OK 7712301573875010830 https://www.youtube.com/watch?v=xR17Q4X_5R0
 2026-11-29T12:33:17Z DRY dryrun-test auth ok, youtube=carwidget
+2026-11-29T14:06:13Z OK 7676501810655300877 https://www.youtube.com/watch?v=B-S8J91XGRY
+2026-11-29T14:06:13Z DRY dryrun-test auth ok, youtube=carwidget
