@@ -38,3 +38,5 @@
 2026-11-29T12:33:17Z DRY dryrun-test auth ok, youtube=carwidget
 2026-11-29T14:06:13Z OK 7676501810655300877 https://www.youtube.com/watch?v=B-S8J91XGRY
 2026-11-29T14:06:13Z DRY dryrun-test auth ok, youtube=carwidget
+2026-11-29T15:00:13Z HATA 7683285663550115085 'video_url'
+2026-11-29T15:00:13Z DRY dryrun-test auth ok, youtube=carwidget
