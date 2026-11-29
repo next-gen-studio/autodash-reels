@@ -25,3 +25,7 @@ Touch only this repository. Never touch other repos.
 ## YouTube via Zernio (user rule, 19 Nov 2026)
 Instagram + TikTok stay on Buffer. YouTube Shorts are NO LONGER posted through Buffer (Buffer hits its daily limit); only YouTube goes through Zernio, via the GitHub Actions workflow `.github/workflows/youtube.yml` which uses the repo secret `ZERNIO_KEY` (never print or commit the key).
 After the reel is pushed to main (raw URL 200): create `youtube/<tiktok_id>.json` with {"title": "<SEO title ending with #shorts, no < >>", "description": "<same caption as the other platforms, no URL>", "video_url": "https://raw.githubusercontent.com/next-gen-studio/autodash-reels/main/reels/<id>.mp4"}, commit + push it. The push runs the workflow (youtube/zernio_post.py: Zernio POST /posts, publishNow, categoryId 2, public, madeForKids false) and appends `OK <id> <youtube url>` or `HATA <id> <reason>` to youtube_log.txt. Pull and read youtube_log.txt (poll ~30 s, up to ~5 min) for the link. Add `"dry_run": true` to only test authentication.
+
+
+## Photo posts (user rule, 29 Nov 2026)
+Photo posts are now edited and published AUTOMATICALLY like videos. Fetch slides with `pip install --break-system-packages gallery-dl` then `gallery-dl -d <dir> <tiktok photo url>` (jpg slides + mp3; vidIQ is NOT needed). Build with assets/make_photo_reel.py (rotating transition effects + slow zoom). Same caption, cover, Buffer + Zernio flow as videos.
