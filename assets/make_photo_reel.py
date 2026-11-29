@@ -21,7 +21,7 @@ def fit(txt,size):
 for txt,size,y,col in [(l1.upper(),46,20,'white'),(l2.upper(),58,78,(48,224,98))]:
     f=fit(txt,size); w=d.textlength(txt,font=f); d.text(((1080-w)/2,y),txt,font=f,fill=col)
 b.save('banner_photo.png')
-N=len(imgs); CL=3.0; X=0.4; step=CL-X; total=round(CL+(N-1)*step,2)
+N=len(imgs); CL=3.0; X=0.5; step=CL-X; total=round(CL+(N-1)*step,2)
 inp=[]
 for im in imgs: inp+=["-loop","1","-framerate","30","-t",str(CL),"-i",im]
 k=N
@@ -30,11 +30,12 @@ ib,ic,ia,iw,ip,iad=N,N+1,N+2,N+3,N+4,N+5
 fc=[]
 for i in range(N):
     fc.append(f"[{i}:v]split[s{i}a][s{i}b];[s{i}a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:5,eq=brightness=-0.18[bg{i}];"
-              f"[s{i}b]scale=-2:880[fg{i}];[bg{i}][fg{i}]overlay=x=(W-w)/2:y=420,fps=30,setsar=1,format=yuv420p[c{i}]")
+              f"[s{i}b]scale=w=-2:h='trunc(850*(1+0.04*t/3)/2)*2':eval=frame[fg{i}];[bg{i}][fg{i}]overlay=x=(W-w)/2:y=420,fps=30,setsar=1,format=yuv420p[c{i}]")
 cur="c0"
+TR=['slideleft','circleopen','smoothleft','wipeleft','fadewhite','smoothup','radial','slideright']
 for i in range(1,N):
     off=round(i*step,2)
-    fc.append(f"[{cur}][c{i}]xfade=transition=slideleft:duration={X}:offset={off}[x{i}]"); cur=f"x{i}"
+    fc.append(f"[{cur}][c{i}]xfade=transition={TR[(i-1)%len(TR)]}:duration={X}:offset={off}[x{i}]"); cur=f"x{i}"
 fc.append(f"[{cur}][{ib}:v]overlay=x=0:y=240[t1]")
 fc.append(f"[{ic}:v]format=rgba,scale=780:-2[cd]")
 fc.append(f"[t1][cd]overlay=x=90:y='1310+620*exp(-12*(t-0.15))'[t2]")
