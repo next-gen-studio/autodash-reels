@@ -6,21 +6,9 @@ import sys, subprocess
 from PIL import Image, ImageDraw, ImageFont
 out,l1,l2,audio=sys.argv[1:5]; imgs=sys.argv[5:]
 P='/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
-# slim banner 1080x170
-b=Image.new('RGBA',(1080,170)); px=b.load()
-for y in range(170):
-    for x in range(1080):
-        t=x/1079; px[x,y]=(int(12+30*t),int(14+8*t),int(30+60*t),255)
-d=ImageDraw.Draw(b); d.rectangle((0,0,1079,6),fill=(48,209,88)); d.rectangle((0,163,1079,169),fill=(48,209,88))
-def fit(txt,size):
-    while size>30:
-        f=ImageFont.truetype(P,size)
-        if d.textlength(txt,font=f)<=880: return f
-        size-=2
-    return ImageFont.truetype(P,30)
-for txt,size,y,col in [(l1.upper(),46,20,'white'),(l2.upper(),58,78,(48,224,98))]:
-    f=fit(txt,size); w=d.textlength(txt,font=f); d.text(((1080-w)/2,y),txt,font=f,fill=col)
-b.save('banner_photo.png')
+# slim TRANSPARENT banner 1080x170 (user rule, 6 Dec 2026: no dark background bar, text with outline only).
+# It sits above the photo (photo starts at y=420), so it does not cover content and stays for the whole reel.
+subprocess.run([sys.executable,'make_banner.py',l1,l2,'banner_photo.png','170'],check=True)
 N=len(imgs); CL=3.0; X=0.5; step=CL-X; total=round(CL+(N-1)*step,2)
 inp=[]
 for im in imgs: inp+=["-loop","1","-framerate","30","-t",str(CL),"-i",im]
