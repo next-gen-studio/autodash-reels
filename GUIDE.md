@@ -2,6 +2,13 @@
 Instagram: next.gen.studio.app (Business) via Buffer channel id 6af841af62b70b94b02b77bb, org 6af8413f700167741ad07cb8.
 Source: TikTok @car.widget. Goal: re-edit one NEW video per run, append the Car Widgets: AutoDash ad (assets/ad.mp4), publish as Instagram Reel.
 
+## SOURCES AND COMPETITOR OVERLAY (user rule, 16 Dec 2026) - overrides the single @car.widget source everywhere else in this guide and in the task prompt
+- Main source: https://www.tiktok.com/@carplaystyles, in order: newest unposted video first, then the next one (yt-dlp --flat-playlist --playlist-end 100).
+- About one run in three (e.g. the 19:00 ET run): find a suitable vertical 5-60 s CarPlay widget video by searching TikTok. yt-dlp cannot search TikTok, so use WebSearch with allowed_domains ["tiktok.com"] (e.g. "carplay widget tiktok video"), take /@user/video/<id> URLs, check them with yt-dlp and extracted frames. If nothing suitable, use @carplaystyles.
+- @car.widget only when it has a new, current, suitable post (skip old World Cup / July 4 posts and near-duplicates).
+- COMPETITOR APP SCREENS: @carplaystyles demos a competitor app ("Car Widgets: Style Dashboard"). Wherever the phone shows the competitor app or its home-screen icon, put OUR "Car Widgets: AutoDash" App Store page ON TOP of the phone screen: `ffmpeg -i assets/ad.mp4 -vf "select=eq(n\,1)" -frames:v 1 ours.png` (frame 1; frame 0 of ad.mp4 is a stray frame of another app, never use it), then `python3 -I assets/replace_screen.py SRC.mp4 CLEAN.mp4 ours.png T0 T1 [T0 T1 ...]` (finds the phone screen per frame, warps our page onto it, keeps fingers on top). Check dense frames (every 0.25 s) that the competitor screen and icon are fully covered. Any competitor App Store card/overlay floating over the video must also be covered (place ours.png's App Store header on top, or blur it). Then run make_reel.py on CLEAN.mp4 and blur burned-in subtitles with --hide. Same for any other competitor (e.g. CarFace). Never name a competitor in captions; do not claim AutoDash has a feature (e.g. startup sounds) just because the competitor demo shows it.
+- If mcp__Buffer__upload_asset says it needs more permissions, pass the raw GitHub URL directly in create_post assets [{"video":{"url":"<raw url>","metadata":{"thumbnailOffset":<ms>}}}].
+
 ## Rules
 1. Never repost the original unedited. Never reuse an ID listed in posted.json.
 2. Download with yt-dlp (no watermark): `pip install --break-system-packages yt-dlp`; list: `yt-dlp --flat-playlist --playlist-end 20 --print "%(id)s | %(upload_date)s | %(duration)s | %(title).80s" https://www.tiktok.com/@car.widget`. Pick the newest ID not in posted.json that downloads as a normal video (5-60 s). Skip photo posts.
