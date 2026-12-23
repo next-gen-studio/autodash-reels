@@ -11,7 +11,7 @@ Source: TikTok @car.widget. Goal: re-edit one NEW video per run, append the Car 
 
 ## FREE VIDEO CHOICE (user rule, 23 Dec 2026)
 - Claude may pick ANY suitable unposted video from the sources (no fixed order, random is fine); no other conditions on which video.
-- Claude's own guard: do not present a competitor's demo or a person praising a competitor app as AutoDash. Prefer clips (or a trimmed segment) that show only the car/CarPlay screen without the competitor app; if a competitor's custom sound is in the audio, replace the source audio (e.g. with assets/music.wav).
+- Claude's own guard: do not present a competitor's demo or a person praising a competitor app as AutoDash. Prefer clips (or a trimmed segment) that show only the car/CarPlay screen without the competitor app. ALWAYS KEEP the source audio (user rule, 23 Dec 2026). Only if a competitor's own sound or name is clearly audible (check first with volumedetect and a showwavespic waveform) may the audio be replaced; never replace it on a guess.
 
 ## Rules
 1. Never repost the original unedited. Never reuse an ID listed in posted.json.
