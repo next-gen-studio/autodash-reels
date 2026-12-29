@@ -16,6 +16,13 @@ Source: TikTok @car.widget. Goal: re-edit one NEW video per run, append the Car 
 ## SUBTITLES (user rule, 28 Dec 2026) - overrides any older wording
 If the source video has burned-in subtitles/captions, KEEP them. Never blur, hide, cover or crop them (no --hide on subtitles). Keep the banner hook from covering them where possible. The safe box applies to what WE add.
 
+## AUDIO LEVELS (user rule, 29 Dec 2026) - overrides any older wording
+The user complained that sound effects were too loud while the source video's own audio was too quiet. Now automatic in assets/audio_level.py (used by make_reel.py and make_photo_reel.py):
+- the source audio is measured and, when quieter than -15 LUFS, raised to about -15 LUFS (a loud source is left unchanged);
+- all sound effects are 15 % quieter (0.8 -> 0.68, photo slide whoosh 0.7 -> 0.595);
+- the final limiter keeps the peak at about -1.5 dB, so do NOT re-encode with volume=-6dB / -3dB any more (that made the whole reel quiet).
+QC: the script prints "AUDIO: source X LUFS -> Y LUFS". Y should be about -17..-14; mention X and Y in the report. If a chosen effect still drowns the source, pick a softer one from assets/sfx/. Never turn the source audio down or the effects up.
+
 ## Rules
 1. Never repost the original unedited. Never reuse an ID listed in posted.json.
 2. Download with yt-dlp (no watermark): `pip install --break-system-packages yt-dlp`; list: `yt-dlp --flat-playlist --playlist-end 20 --print "%(id)s | %(upload_date)s | %(duration)s | %(title).80s" https://www.tiktok.com/@car.widget`. Pick the newest ID not in posted.json that downloads as a normal video (5-60 s). Skip photo posts.

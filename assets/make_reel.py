@@ -8,6 +8,7 @@
 #   --hide Y:H        blur a horizontal strip (y=Y, height=H, 1080x1920 coords) to hide a burned-in source caption;
 #                     repeatable. Uses a blur, NOT a black box.
 import subprocess,sys,json,argparse
+from audio_level import main_audio_filter,SFX,FINAL_LIMIT
 ap=argparse.ArgumentParser();ap.add_argument('src');ap.add_argument('out')
 ap.add_argument('--badge',default='sticker_new.png');ap.add_argument('--icon',default='sticker_spark.png')
 ap.add_argument('--sfx-start',default='whoosh.wav');ap.add_argument('--sfx-badge',default='whoosh.wav')
@@ -38,13 +39,13 @@ fc=hide+[
  f"[v3][cd]overlay=x=90:y='1310+620*exp(-12*(t-{tc}))':enable='gte(t,{tc})'[v4]",
  f"color=c=0x00E5FF:s=1080x14:r=30:d={D+1}[bar]",
  f"[v4][bar]overlay=x='-W+W*t/{D}':y=H-14:shortest=1[v]",
- f"[0:a]aresample=48000,volume=1.0[a0]",
+ f"[0:a]aresample=48000,{main_audio_filter(src)}[a0]",
  f"[5:a]atrim=0:{D},afade=t=in:d=0.5,afade=t=out:st={D-1.5}:d=1.5,volume=0.12[mu]",
- "[6:a]aresample=48000,adelay=30|30,volume=0.8[wa]",
- f"[7:a]aresample=48000,adelay=1200|1200,volume=0.8[wb]",
- f"[8:a]aresample=48000,adelay={int(tstar*1000)}|{int(tstar*1000)},volume=0.8[pa]",
- f"[9:a]aresample=48000,adelay={int(tc*1000)}|{int(tc*1000)},volume=0.8[pb]",
- f"[a0][mu][wa][wb][pa][pb]amix=inputs=6:duration=first:normalize=0,alimiter=limit=0.95[a]"]
+ f"[6:a]aresample=48000,adelay=30|30,volume={SFX}[wa]",
+ f"[7:a]aresample=48000,adelay=1200|1200,volume={SFX}[wb]",
+ f"[8:a]aresample=48000,adelay={int(tstar*1000)}|{int(tstar*1000)},volume={SFX}[pa]",
+ f"[9:a]aresample=48000,adelay={int(tc*1000)}|{int(tc*1000)},volume={SFX}[pb]",
+ f"[a0][mu][wa][wb][pa][pb]amix=inputs=6:duration=first:normalize=0,{FINAL_LIMIT}[a]"]
 cmd=["ffmpeg","-v","error","-y"]+inputs+["-filter_complex",";".join(fc),"-map","[v]","-map","[a]","-t",str(D),"-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","160k","body.mp4"]
 r=subprocess.run(cmd,capture_output=True,text=True); print(r.stderr[-1200:])
 off=round(D-0.35,2)

@@ -3,6 +3,7 @@
 # SAFE AREA (IG/TikTok/YouTube Shorts UI): all text, banner and card stay inside y=230..1480 and x=90..890 (see SAFE_AREA.md).
 # AutoDash App Store card visible from the first second, whoosh on every slide change, post audio as music, ad appended.
 import sys, subprocess
+from audio_level import main_audio_filter,SFX,SFX_SLIDE,FINAL_LIMIT
 from PIL import Image, ImageDraw, ImageFont
 out,l1,l2,audio=sys.argv[1:5]; imgs=sys.argv[5:]
 P='/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
@@ -30,13 +31,13 @@ fc.append(f"[t1][cd]overlay=x=90:y='1310+620*exp(-12*(t-0.15))'[t2]")
 fc.append(f"color=c=0x00E5FF:s=1080x14:r=30:d={total+1}[bar]")
 fc.append(f"[t2][bar]overlay=x='-W+W*t/{total}':y=H-14:shortest=1,format=yuv420p[v]")
 # audio
-fc.append(f"[{ia}:a]aresample=48000,atrim=0:{total},afade=t=in:d=0.4,afade=t=out:st={total-1.5}:d=1.5,volume=0.8[mu]")
+fc.append(f"[{ia}:a]aresample=48000,{main_audio_filter(audio)},atrim=0:{total},afade=t=in:d=0.4,afade=t=out:st={total-1.5}:d=1.5[mu]")
 fc.append(f"[{iw}:a]asplit={N-1}"+"".join(f"[w{i}]" for i in range(1,N)) if N>2 else f"[{iw}:a]anull[w1]")
 labs=["[mu]"]
 for i in range(1,N):
-    ms=int(max(0,i*step-0.05)*1000); fc.append(f"[w{i}]adelay={ms}|{ms},volume=0.7[wd{i}]"); labs.append(f"[wd{i}]")
-fc.append(f"[{ip}:a]adelay=150|150,volume=0.8[pd]"); labs.append("[pd]")
-fc.append(f"{''.join(labs)}amix=inputs={len(labs)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
+    ms=int(max(0,i*step-0.05)*1000); fc.append(f"[w{i}]adelay={ms}|{ms},volume={SFX_SLIDE}[wd{i}]"); labs.append(f"[wd{i}]")
+fc.append(f"[{ip}:a]adelay=150|150,volume={SFX}[pd]"); labs.append("[pd]")
+fc.append(f"{''.join(labs)}amix=inputs={len(labs)}:duration=first:normalize=0,{FINAL_LIMIT}[a]")
 cmd=["ffmpeg","-v","error","-y"]+inp+["-filter_complex",";".join(fc),"-map","[v]","-map","[a]","-t",str(total),"-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","160k","photo_body.mp4"]
 r=subprocess.run(cmd,capture_output=True,text=True); print(r.stderr[-1500:])
 off=round(total-0.35,2)
